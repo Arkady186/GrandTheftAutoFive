@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Майкл">
+<meta name="theme-color" content="#000000">
+<title>Телефон Майкла</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#000;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#phone{position:relative;width:375px;height:812px;background:#000;border-radius:48px;border:10px solid #1b1d22;box-shadow:0 0 0 2px #3a3d45,0 30px 80px #000;overflow:hidden}
+@media (max-width:500px){
+  #phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none}
+}
+#wall{position:absolute;inset:0;background-size:cover;transition:background .4s}
+#status{position:absolute;top:0;left:0;right:0;height:44px;padding:env(safe-area-inset-top) 22px 0;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;z-index:50;pointer-events:none;text-shadow:0 1px 3px #0008}
+#status .r{display:flex;gap:6px;align-items:center;font-size:13px}
+.batt{width:24px;height:11px;border:1.5px solid #fff;border-radius:3px;position:relative;padding:1px}
+.batt i{display:block;height:100%;width:78%;background:#fff;border-radius:1px}
+#home{position:absolute;inset:0;padding:60px 18px 90px;display:flex;flex-direction:column}
+#clock{text-align:center;margin:14px 0 26px;text-shadow:0 2px 8px #0009}
+#clock b{display:block;font-size:68px;font-weight:200;letter-spacing:-1px}
+#clock span{font-size:16px;opacity:.9}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;cursor:pointer}
+.ic .b{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:29px;box-shadow:0 3px 8px #0007;position:relative}
+.ic:active .b{transform:scale(.92)}
+.dock{position:absolute;left:14px;right:14px;bottom:34px;height:84px;border-radius:28px;background:#ffffff26;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;justify-content:space-around;align-items:center}
+.badge{position:absolute;top:-5px;right:-5px;background:#e33;border-radius:10px;min-width:19px;height:19px;font-size:12px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#bar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:6px;border-radius:3px;background:#fff;z-index:60;cursor:pointer;box-shadow:0 0 0 14px transparent}
+#bar::after{content:"";position:absolute;inset:-14px -20px}
+.app{position:absolute;inset:0;background:#0d1117;display:none;flex-direction:column;padding-top:44px;z-index:20;animation:up .22s ease}
+.app.on{display:flex}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.hd{padding:10px 18px 12px;font-size:26px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.hd .sm{font-size:15px;font-weight:500;color:#5aa9ff;cursor:pointer}
+.body{flex:1;overflow-y:auto;padding:0 0 40px}
+.row{display:flex;gap:12px;align-items:center;padding:11px 18px;border-bottom:1px solid #ffffff12;cursor:pointer}
+.row:active{background:#ffffff10}
+.av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-size:16px}
+.row .t span{font-size:13px;color:#8b95a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.chat{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.3;animation:up .15s}
+.m.in{background:#222a36;align-self:flex-start;border-bottom-left-radius:4px}
+.m.out{background:#2b7cf0;align-self:flex-end;border-bottom-right-radius:4px}
+.inp{display:flex;gap:8px;padding:8px 12px 36px;background:#0d1117;border-top:1px solid #ffffff14}
+.inp input,.inp textarea{flex:1;background:#1a212c;border:0;border-radius:20px;padding:11px 15px;color:#fff;font-size:16px;outline:none;user-select:text;-webkit-user-select:text}
+.btn{background:#2b7cf0;border:0;color:#fff;border-radius:20px;padding:0 16px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.red{background:#e0383e}.btn.green{background:#2dbd5a}
+#call{position:absolute;inset:0;z-index:70;background:linear-gradient(#1a2a44,#0a0f18);display:none;flex-direction:column;align-items:center;padding:110px 24px 60px;text-align:center}
+#call.on{display:flex}
+#call .av{width:120px;height:120px;font-size:46px;margin-bottom:18px}
+#call h2{margin:0;font-size:30px;font-weight:600}
+#call .st{margin-top:6px;color:#9fb0c8;font-size:17px}
+#call .sub{margin-top:34px;font-size:17px;line-height:1.4;min-height:96px;color:#e7eefb;font-style:italic}
+#call .end{margin-top:auto;width:72px;height:72px;border-radius:50%;background:#e0383e;border:0;color:#fff;font-size:30px;cursor:pointer}
+#banner{position:absolute;top:50px;left:10px;right:10px;background:#222a36ee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:11px 14px;z-index:90;transform:translateY(-140px);transition:transform .35s;font-size:14px;box-shadow:0 8px 24px #0008}
+#banner.on{transform:none}
+#banner b{display:block;font-size:13px;color:#8fbfff;margin-bottom:2px}
+.card{margin:12px 16px;padding:14px;background:#161d28;border-radius:14px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;font-size:14px;color:#aab4c4;line-height:1.4}
+.url{display:flex;gap:8px;padding:6px 12px 10px}
+.url input{flex:1;background:#1a212c;border:0;border-radius:12px;padding:10px 12px;color:#fff;font-size:15px;outline:none;user-select:text;-webkit-user-select:text}
+video,canvas.cv{width:100%;flex:1;object-fit:cover;background:#000;min-height:0}
+.shut{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#ffffff33;margin:14px auto 40px;cursor:pointer;flex:none}
+.shut:active{background:#fff}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover}
+.sw{display:flex;gap:10px;padding:0 18px;flex-wrap:wrap}
+.sw div{width:64px;height:100px;border-radius:12px;border:2px solid transparent;cursor:pointer;background-size:cover}
+.sw div.sel{border-color:#fff}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #ffffff12;font-size:16px}
+.tg i{width:48px;height:28px;border-radius:14px;background:#3a4252;position:relative;transition:.2s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on i{background:#2dbd5a}.tg.on i::after{left:23px}
+.job{display:flex;gap:12px;align-items:flex-start;padding:13px 18px;border-bottom:1px solid #ffffff12;cursor:pointer}
+.job .cb{width:22px;height:22px;border:2px solid #5a6578;border-radius:6px;flex:none;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.job.done .cb{background:#2dbd5a;border-color:#2dbd5a}
+.job.done b{text-decoration:line-through;opacity:.5}
+.job span{display:block;font-size:13px;color:#8b95a5;margin-top:2px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:10px 40px;justify-items:center}
+.pad div{width:70px;height:70px;border-radius:50%;background:#1a212c;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+.pad div:active{background:#2b3444}
+#dnum{text-align:center;font-size:32px;min-height:50px;padding:10px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="wall"></div>
+  <div id="status"><span id="stime">9:41</span><span class="r"><span>📶</span><span id="sw"></span><span class="batt"><i></i></span></span></div>
+  <div id="banner"></div>
+
+  <div id="home">
+    <div id="clock"><b id="ctime">--:--</b><span id="cdate"></span></div>
+    <div id="grid"></div>
+    <div class="dock" id="dock"></div>
+  </div>
+
+  <div class="app" id="app"></div>
+  <div id="call"></div>
+  <div id="bar" title="Домой"></div>
+</div>
+
+<script>
+// ---------- данные ----------
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('mp_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('mp_'+k,JSON.stringify(v))}catch(e){}}};
+
+const CONTACTS=[
+ {id:'amanda',n:'Аманда',c:'#c2478a',num:'555-0142',
+  lines:['Майкл, ты вообще дома будешь?','Опять сеанс у Доктора Фридлендера пропустил?','Мне нужно, чтобы ты забрал Джимми.','Не начинай, пожалуйста.'],
+  call:['Майкл, у меня нет сил это обсуждать.','Ты хоть слушаешь меня?','Мы поговорим дома.']},
+ {id:'jimmy',n:'Джимми',c:'#e0a526',num:'555-0177',
+  lines:['пап, дай денег на игру','я не лентяй, я на стриме','ну пааап','можешь не орать?'],
+  call:['Пап, ну чё тебе?','Я занят, у меня рейд.','Да нормально всё, отстань.']},
+ {id:'tracey',n:'Трейси',c:'#9a5bd4',num:'555-0188',
+  lines:['пап, я буду поздно','ты не понимаешь, это шоу — моя жизнь','все мои подруги уже там!','ок, пока'],
+  call:['Пап, у меня репетиция!','Ой, ну не начинай.','Я перезвоню, ладно?']},
+ {id:'franklin',n:'Франклин',c:'#2dbd5a',num:'555-0123',
+  lines:['Йо, Майкл, есть дело на вечер.','Лэмар опять нас подставил.','Я у себя, подъезжай.','Всё чисто, босс.'],
+  call:['Что хотел, старик?','Слушай, тут дельце наклёвывается.','Давай позже, я за рулём.']},
+ {id:'trevor',n:'Тревор',c:'#e55b2d',num:'555-0199',
+  lines:['МАЙКЛ!!! Где ты, чёртов предатель?','Скучал по мне? Конечно скучал.','Я в Сэнди-Шорс, приезжай, будет весело.','Не звони мне, когда я занят.'],
+  call:['Майкл! Старый друг, ты как?','Я тут немного развлекаюсь, перезвони.','Ты мне должен, помнишь?']},
+ {id:'lester',n:'Лестер',c:'#4aa3c9',num:'555-0156',
+  lines:['У меня новая наводка, глянь почту.','Нужно собраться и всё обсудить.','Только не говори Тревору раньше времени.','Деньги ждут.'],
+  call:['Майкл, это важно, слушай внимательно.','Всё просчитано до мелочей.','Я пришлю детали.']},
+ {id:'dave',n:'Дейв Нортон',c:'#6b7a90',num:'555-0111',
+  lines:['Майкл, надо встретиться. Срочно.','Не заставляй меня повторять.','Ты у меня на крючке, помни.'],
+  call:['Мне нужна услуга.','Не по телефону, увидимся.','Ты знаешь, чем это кончится.']},
+ {id:'doc',n:'Доктор Фридлендер',c:'#3a8f8f',num:'555-0134',
+  lines:['Напоминаю о вашем сеансе завтра в 10:00.','Как вы себя чувствуете, Майкл?','Что вы думаете о своих чувствах?'],
+  call:['И как это вас заставляет себя чувствовать?','Давайте обсудим это на сеансе.','Продолжайте, я слушаю.']},
+];
+const START_MSG={
+ amanda:[['in','Забери Джимми из школы. И не опаздывай.']],
+ jimmy:[['in','пап, мне нужна новая видеокарта']],
+ tracey:[['in','пап, ты меня не понимаешь!']],
+ franklin:[['in','Йо, старик, как дела?']],
+ trevor:[['in','Майкл. Мы с тобой должны поговорить.']],
+ lester:[['in','Есть работа. Заглядывай ко мне.']],
+ dave:[['in','Нам надо кое-что обсудить.']],
+ doc:[['in','Ваш следующий сеанс — завтра в 10:00.']],
+};
+const EMAILS=[
+ ['Лестер Крест','Новая наводка','Майкл, объект на холмах. Планы и расписание охраны внутри. Не пересылай никому. Ни слова Тревору, пока всё не сложится.'],
+ ['Ломбард «Ограбление»','Ваша оценка готова','Здравствуйте. Мы оценили часы из вашей коллекции. Приходите в любое время в рабочие часы.'],
+ ['Рассылка «Вайнвуд Ньюс»','Что нового в Лос-Сантосе','Сегодня: пробки на фривее, звёзды на пляже, открытие нового ресторана на бульваре.'],
+ ['Студия «Солоумен»','Приглашение на показ','Мы будем рады видеть вас на закрытом показе нового фильма. Дресс-код: вечерний.'],
+ ['Банк «Мэйз»','Выписка по счёту','Ваша ежемесячная выписка доступна для просмотра. Спасибо, что выбираете нас.'],
+];
+const JOBS=[
+ ['Забрать Джимми из школы','Аманда просила не опаздывать'],
+ ['Сеанс у доктора Фридлендера','Завтра в 10:00'],
+ ['Встретиться с Лестером','Новая наводка. Взять машину поскромнее'],
+ ['Поговорить с Франклином','Есть дело на вечер'],
+ ['Забрать часы из ломбарда','Оценка уже готова'],
+ ['Не звонить Тревору','Шансов мало'],
+];
+const SITES=[
+ ['🗞','Лос-Сантос Ньюс','Главные новости: пробки на фривее, ночная перестрелка в Дэвисе и громкая премьера на бульваре.'],
+ ['🏠','Элитная недвижимость','Особняки в Рокфорд-Хиллз, виллы на побережье, квартиры в центре. Звоните прямо сейчас.'],
+ ['🚗','Легендарный автосалон','Спорткары и классика. Тест-драйв бесплатно, рассрочка до 5 лет.'],
+ ['🎬','Киноновости','Рецензии, трейлеры и сплетни о звёздах. Сегодня: ремейк, который никому не нужен.'],
+ ['🐦','Лента «Чирик»','«Ну и пробки сегодня…», «Кто-нибудь видел вертолёт над пляжем?», «Мой босс — идиот».'],
+ ['💼','Вакансии','Требуются охранники, водители, курьеры. Опыт в сомнительных делах приветствуется.'],
+];
+const WALLS=[
+ 'linear-gradient(160deg,#0f2038,#1c4a7a 45%,#d98a3d)',
+ 'linear-gradient(180deg,#120a2a,#4a1d6b 55%,#e0556a)',
+ 'linear-gradient(180deg,#0a1a14,#164a3a 60%,#7bbf8a)',
+ 'linear-gradient(180deg,#1a1a1a,#3a3a44 60%,#8a8a9a)',
+ 'linear-gradient(160deg,#2a0f0f,#8a2a1a 55%,#f2a14a)'
+];
+const APPS=[
+ ['contacts','Контакты','👤','#2dbd5a'],
+ ['msgs','Сообщения','💬','#2b7cf0'],
+ ['mail','Почта','✉️','#e0803a'],
+ ['browser','Браузер','🌐','#8a56d6'],
+ ['camera','Камера','📷','#444b57'],
+ ['notes','Заметки','📝','#e0b72b'],
+ ['jobs','Задания','✅','#d6465c'],
+ ['settings','Настройки','⚙️','#68727f'],
+];
+const DOCK=['contacts','msgs','browser','camera'];
+
+// ---------- состояние ----------
+let S={
+  wall:store.get('wall',0), sound:store.get('sound',true), h24:store.get('h24',true),
+  msgs:store.get('msgs',null)||JSON.parse(JSON.stringify(START_MSG)),
+  unread:store.get('unread',{amanda:1,jimmy:1,tracey:1,franklin:1,trevor:1,lester:1,dave:1,doc:1}),
+  notes:store.get('notes',''), jobs:store.get('jobs',{}), pics:store.get('pics',[])
+};
+let cur=null, callT=null, stream=null;
+
+// ---------- звук ----------
+let AC;
+function beep(f=880,d=.12,t='sine',v=.15){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;
+    g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}
+}
+const tap=()=>beep(1200,.05,'square',.05);
+const notif=()=>{beep(880,.12);setTimeout(()=>beep(1175,.18),130)};
+
+// ---------- часы ----------
+function tick(){
+  const d=new Date();
+  let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');
+  let hh=S.h24?String(h).padStart(2,'0'):String((h%12)||12);
+  const tm=hh+':'+m+(S.h24?'':(h>=12?' PM':' AM'));
+  $('#stime').textContent=tm; $('#ctime').textContent=tm;
+  $('#cdate').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+}
+setInterval(tick,10000);
+
+// ---------- домашний экран ----------
+function totalUnread(){return Object.values(S.unread).reduce((a,b)=>a+b,0)}
+function icon(a,small){
+  const badge=a[0]==='msgs'&&totalUnread()?`<span class="badge">${totalUnread()}</span>`:'';
+  return `<div class="ic" onclick="openApp('${a[0]}')"><div class="b" style="background:${a[3]}">${a[2]}${badge}</div>${small?'':a[1]}</div>`;
+}
+function renderHome(){
+  $('#wall').style.background=WALLS[S.wall];
+  $('#grid').innerHTML=APPS.filter(a=>!DOCK.includes(a[0])).map(a=>icon(a)).join('');
+  $('#dock').innerHTML=DOCK.map(id=>icon(APPS.find(a=>a[0]===id),true)).join('');
+  tick();
+}
+
+// ---------- навигация ----------
+function openApp(id,arg){
+  tap(); cur=id;
+  const el=$('#app'); el.classList.add('on');
+  stopCam();
+  ({contacts:vContacts,msgs:vMsgs,mail:vMail,browser:vBrowser,camera:vCamera,notes:vNotes,jobs:vJobs,settings:vSettings,thread:vThread,dialer:vDialer,gallery:vGallery}[id])(arg);
+}
+function goHome(){
+  tap(); stopCam(); cur=null;
+  $('#app').classList.remove('on'); renderHome();
+}
+$('#bar').onclick=()=>{ if($('#call').classList.contains('on'))return; goHome(); };
+
+const avatar=c=>`<div class="av" style="background:${c.c}">${c.n[0]}</div>`;
+
+// ---------- контакты ----------
+function vContacts(){
+  $('#app').innerHTML=`<div class="hd">Контакты<span class="sm" onclick="openApp('dialer')">⌨️ Набор</span></div><div class="body">`+
+  CONTACTS.map(c=>`<div class="row" onclick="openContact('${c.id}')">${avatar(c)}<div class="t"><b>${c.n}</b><span>${c.num}</span></div><span onclick="event.stopPropagation();startCall('${c.id}')" style="font-size:22px">📞</span></div>`).join('')+`</div>`;
+}
+function openContact(id){
+  const c=CONTACTS.find(x=>x.id===id);
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('contacts')">‹ Назад</span><span></span></div>
+  <div class="body" style="text-align:center">
+   <div class="av" style="background:${c.c};width:110px;height:110px;font-size:42px;margin:10px auto">${c.n[0]}</div>
+   <h2 style="margin:6px 0">${c.n}</h2><div style="color:#8b95a5">${c.num}</div>
+   <div style="display:flex;gap:12px;justify-content:center;margin-top:26px">
+     <button class="btn green" style="height:46px" onclick="startCall('${c.id}')">📞 Позвонить</button>
+     <button class="btn" style="height:46px" onclick="openApp('thread','${c.id}')">💬 Написать</button>
+   </div></div>`;
+}
+
+// ---------- набор номера ----------
+let dnum='';
+function vDialer(){
+  const keys=['1','2','3','4','5','6','7','8','9','*','0','#'];
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('contacts')">‹ Контакты</span><span></span></div>
+  <div id="dnum">${dnum||'&nbsp;'}</div>
+  <div class="pad">${keys.map(k=>`<div onclick="dial('${k}')">${k}</div>`).join('')}
+   <div onclick="dnum=dnum.slice(0,-1);vDialer()">⌫</div>
+   <div style="background:#2dbd5a" onclick="dialCall()">📞</div><div></div></div>`;
+}
+function dial(k){tap();dnum+=k;$('#dnum').textContent=dnum}
+function dialCall(){
+  const c=CONTACTS.find(x=>x.num.replace(/\D/g,'')===dnum.replace(/\D/g,''));
+  if(c)startCall(c.id); else startCall(null,dnum||'Неизвестный');
+}
+
+// ---------- звонок ----------
+function startCall(id,anon){
+  const c=id?CONTACTS.find(x=>x.id===id):{n:anon,c:'#555',call:['…Номер не обслуживается.']};
+  const el=$('#call'); el.classList.add('on');
+  el.innerHTML=`<div class="av" style="background:${c.c}">${c.n[0]}</div><h2>${c.n}</h2><div class="st" id="cst">Вызов…</div><div class="sub" id="csub"></div><button class="end" onclick="endCall()">📵</button>`;
+  let n=0; const ring=setInterval(()=>beep(440,.4,'sine',.08),1100); beep(440,.4,'sine',.08);
+  callT={ring,c,sec:0};
+  setTimeout(()=>{
+    if(!callT||callT.c!==c)return;
+    clearInterval(callT.ring);
+    if(anon&&!id){ $('#cst').textContent='Абонент недоступен'; return; }
+    notif();
+    const upd=()=>{callT.sec++;const m=String(Math.floor(callT.sec/60)).padStart(2,'0'),s=String(callT.sec%60).padStart(2,'0');$('#cst').textContent=m+':'+s};
+    upd(); callT.tm=setInterval(upd,1000);
+    let i=0; const say=()=>{ if(!callT)return; $('#csub').textContent='«'+c.call[i%c.call.length]+'»'; i++; };
+    say(); callT.sp=setInterval(say,3500);
+  },2600);
+}
+function endCall(){
+  if(callT){clearInterval(callT.ring);clearInterval(callT.tm);clearInterval(callT.sp);callT=null}
+  $('#call').classList.remove('on'); beep(300,.2,'sawtooth',.08);
+}
+
+// ---------- сообщения ----------
+function lastOf(id){const a=S.msgs[id]||[];return a.length?a[a.length-1][1]:'Нет сообщений'}
+function vMsgs(){
+  $('#app').innerHTML=`<div class="hd">Сообщения</div><div class="body">`+
+  CONTACTS.map(c=>{const u=S.unread[c.id]||0;return `<div class="row" onclick="openApp('thread','${c.id}')">${avatar(c)}<div class="t"><b>${c.n}</b><span style="${u?'color:#fff;font-weight:600':''}">${lastOf(c.id)}</span></div>${u?`<span class="badge" style="position:static">${u}</span>`:''}</div>`}).join('')+`</div>`;
+}
+let thr=null;
+function vThread(id){
+  thr=id; S.unread[id]=0; store.set('unread',S.unread);
+  const c=CONTACTS.find(x=>x.id===id);
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('msgs')">‹</span><span style="font-size:18px">${c.n}</span><span class="sm" onclick="startCall('${id}')">📞</span></div>
+  <div class="chat" id="chat"></div>
+  <div class="inp"><input id="mi" placeholder="Сообщение" autocomplete="off"><button class="btn" onclick="sendMsg()">↑</button></div>`;
+  drawChat(); $('#mi').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
+}
+function drawChat(){
+  const ch=$('#chat'); if(!ch)return;
+  ch.innerHTML=(S.msgs[thr]||[]).map(m=>`<div class="m ${m[0]}">${esc(m[1])}</div>`).join('');
+  ch.scrollTop=ch.scrollHeight;
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function sendMsg(){
+  const inp=$('#mi'); const t=inp.value.trim(); if(!t)return;
+  (S.msgs[thr]=S.msgs[thr]||[]).push(['out',t]); inp.value='';
+  store.set('msgs',S.msgs); beep(700,.08); drawChat();
+  const id=thr, c=CONTACTS.find(x=>x.id===id);
+  setTimeout(()=>{
+    const r=c.lines[Math.floor(Math.random()*c.lines.length)];
+    S.msgs[id].push(['in',r]); store.set('msgs',S.msgs);
+    if(cur==='thread'&&thr===id){drawChat();notif()}
+    else{S.unread[id]=(S.unread[id]||0)+1;store.set('unread',S.unread);banner(c.n,r);}
+  },1400+Math.random()*1600);
+}
+let bt;
+function banner(from,text){
+  notif(); const b=$('#banner'); b.innerHTML=`<b>${from}</b>${esc(text)}`; b.classList.add('on');
+  clearTimeout(bt); bt=setTimeout(()=>b.classList.remove('on'),3500);
+  if(!cur) renderHome();
+}
+// случайные входящие
+setInterval(()=>{
+  if(callT||Math.random()>.35)return;
+  const c=CONTACTS[Math.floor(Math.random()*CONTACTS.length)];
+  const r=c.lines[Math.floor(Math.random()*c.lines.length)];
+  (S.msgs[c.id]=S.msgs[c.id]||[]).push(['in',r]); store.set('msgs',S.msgs);
+  if(cur==='thread'&&thr===c.id){drawChat();notif()}
+  else{S.unread[c.id]=(S.unread[c.id]||0)+1;store.set('unread',S.unread);banner(c.n,r);if(cur==='msgs')vMsgs();}
+},45000);
+
+// ---------- почта ----------
+function vMail(){
+  $('#app').innerHTML=`<div class="hd">Почта</div><div class="body">`+
+  EMAILS.map((e,i)=>`<div class="row" onclick="openMail(${i})"><div class="t"><b>${e[0]}</b><span style="color:#fff">${e[1]}</span><span>${e[2]}</span></div></div>`).join('')+`</div>`;
+}
+function openMail(i){
+  const e=EMAILS[i];
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('mail')">‹ Назад</span><span></span></div>
+  <div class="body"><div class="card"><div style="color:#8b95a5;font-size:13px">От: ${e[0]}</div><h3 style="margin:8px 0 12px;font-size:20px">${e[1]}</h3><p style="font-size:16px;color:#dfe6f2">${e[2]}</p></div></div>`;
+}
+
+// ---------- браузер ----------
+function vBrowser(){
+  $('#app').innerHTML=`<div class="hd">Браузер</div>
+  <div class="url"><input id="bu" placeholder="Поиск или адрес" autocomplete="off"><button class="btn" onclick="bsearch()">Найти</button></div>
+  <div class="body" id="bb"></div>`;
+  $('#bu').addEventListener('keydown',e=>{if(e.key==='Enter')bsearch()});
+  bhome();
+}
+function bhome(){
+  $('#bb').innerHTML=SITES.map((s,i)=>`<div class="row" onclick="bsite(${i})"><div class="av" style="background:#1a212c;font-size:24px">${s[0]}</div><div class="t"><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join('');
+}
+function bsite(i){
+  const s=SITES[i];
+  $('#bb').innerHTML=`<div class="card"><div style="font-size:42px">${s[0]}</div><h3 style="font-size:22px;margin:8px 0">${s[1]}</h3><p style="font-size:16px">${s[2]}</p></div><div style="padding:0 16px"><button class="btn" style="height:42px" onclick="bhome()">‹ На главную</button></div>`;
+}
+function bsearch(){
+  const q=$('#bu').value.trim().toLowerCase(); if(!q)return bhome();
+  const r=SITES.map((s,i)=>[s,i]).filter(([s])=>(s[1]+s[2]).toLowerCase().includes(q));
+  $('#bb').innerHTML=r.length?r.map(([s,i])=>`<div class="row" onclick="bsite(${i})"><div class="av" style="background:#1a212c;font-size:24px">${s[0]}</div><div class="t"><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join(''):`<div class="card"><h3>Ничего не найдено</h3><p>По запросу «${esc(q)}» результатов нет.</p></div>`;
+}
+
+// ---------- камера ----------
+async function vCamera(){
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('gallery')">🖼 Галерея (${S.pics.length})</span><span></span></div>
+  <video id="vid" autoplay playsinline muted></video><div class="shut" onclick="snap()"></div>`;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    const v=$('#vid'); if(v)v.srcObject=stream;
+  }catch(e){
+    const v=$('#vid'); if(v)v.outerHTML=`<div class="card" style="flex:1;margin:12px"><h3>Нет доступа к камере</h3><p>Разреши доступ в настройках браузера. Работает только по https (на GitHub Pages так и есть).</p></div>`;
+  }
+}
+function stopCam(){ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null} }
+function snap(){
+  const v=$('#vid'); if(!v||!v.videoWidth)return;
+  const c=document.createElement('canvas'); const w=480; c.width=w; c.height=Math.round(w*v.videoHeight/v.videoWidth);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  S.pics.unshift(c.toDataURL('image/jpeg',.6)); S.pics=S.pics.slice(0,24); store.set('pics',S.pics);
+  beep(1500,.05,'square',.08); setTimeout(()=>beep(900,.08,'square',.08),70);
+  const hd=document.querySelector('#app .hd .sm'); if(hd)hd.textContent=`🖼 Галерея (${S.pics.length})`;
+}
+function vGallery(){
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('camera')">‹ Камера</span><span style="font-size:18px">Галерея</span></div><div class="body">`+
+  (S.pics.length?`<div class="gal">${S.pics.map(p=>`<img src="${p}">`).join('')}</div>`:`<div class="card"><p>Фото пока нет.</p></div>`)+`</div>`;
+}
+
+// ---------- заметки ----------
+function vNotes(){
+  $('#app').innerHTML=`<div class="hd">Заметки</div><div style="flex:1;padding:0 14px 40px;display:flex"><textarea id="nt" style="flex:1;background:#161d28;border:0;border-radius:14px;color:#fff;font-size:17px;padding:14px;outline:none;resize:none;user-select:text;-webkit-user-select:text" placeholder="Мысли, планы, долги…">${esc(S.notes)}</textarea></div>`;
+  $('#nt').addEventListener('input',e=>{S.notes=e.target.value;store.set('notes',S.notes)});
+}
+
+// ---------- задания ----------
+function vJobs(){
+  $('#app').innerHTML=`<div class="hd">Задания</div><div class="body">`+
+  JOBS.map((j,i)=>`<div class="job ${S.jobs[i]?'done':''}" onclick="toggleJob(${i})"><div class="cb">${S.jobs[i]?'✓':''}</div><div><b>${j[0]}</b><span>${j[1]}</span></div></div>`).join('')+`</div>`;
+}
+function toggleJob(i){S.jobs[i]=!S.jobs[i];store.set('jobs',S.jobs);tap();vJobs()}
+
+// ---------- настройки ----------
+function vSettings(){
+  $('#app').innerHTML=`<div class="hd">Настройки</div><div class="body">
+  <div style="padding:6px 18px 10px;color:#8b95a5;font-size:13px">ОБОИ</div>
+  <div class="sw">${WALLS.map((w,i)=>`<div class="${i===S.wall?'sel':''}" style="background:${w}" onclick="setWall(${i})"></div>`).join('')}</div>
+  <div style="height:18px"></div>
+  <div class="tg ${S.sound?'on':''}" onclick="S.sound=!S.sound;store.set('sound',S.sound);vSettings()">Звуки<i></i></div>
+  <div class="tg ${S.h24?'on':''}" onclick="S.h24=!S.h24;store.set('h24',S.h24);tick();vSettings()">24-часовой формат<i></i></div>
+  <div class="tg" onclick="if(confirm('Сбросить сообщения, заметки, задания и фото?')){localStorage.clear();location.reload()}" style="color:#ff6b6b">Сбросить телефон</div>
+  </div>`;
+}
+function setWall(i){S.wall=i;store.set('wall',i);$('#wall').style.background=WALLS[i];vSettings()}
+
+// ---------- старт ----------
+renderHome();
+</script>
+</body>
+</html>
