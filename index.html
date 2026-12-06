@@ -90,6 +90,16 @@ video,canvas.cv{width:100%;flex:1;object-fit:cover;background:#000;min-height:0}
 .pad div{width:70px;height:70px;border-radius:50%;background:#1a212c;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
 .pad div:active{background:#2b3444}
 #dnum{text-align:center;font-size:32px;min-height:50px;padding:10px;letter-spacing:2px}
+.opt{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font-size:16px;cursor:pointer}
+.opt:active{background:#ffffff40}
+#copts{width:100%;margin-top:10px}
+.ic .b svg{filter:drop-shadow(0 1px 1px #0006)}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 16px}
+.calc div{height:62px;border-radius:50%;background:#1a212c;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer}
+.calc div.op{background:#e0803a}
+#cres{text-align:right;font-size:52px;font-weight:300;padding:10px 24px;min-height:80px;overflow:hidden}
+.bal{margin:12px 16px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#1c6b3a,#2dbd5a)}
+.bal span{font-size:13px;opacity:.85}.bal b{display:block;font-size:34px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -181,14 +191,17 @@ const WALLS=[
  'linear-gradient(160deg,#2a0f0f,#8a2a1a 55%,#f2a14a)'
 ];
 const APPS=[
- ['contacts','Контакты','👤','#2dbd5a'],
- ['msgs','Сообщения','💬','#2b7cf0'],
- ['mail','Почта','✉️','#e0803a'],
- ['browser','Браузер','🌐','#8a56d6'],
- ['camera','Камера','📷','#444b57'],
- ['notes','Заметки','📝','#e0b72b'],
- ['jobs','Задания','✅','#d6465c'],
- ['settings','Настройки','⚙️','#68727f'],
+ ['contacts','Контакты','','#2dbd5a'],
+ ['msgs','Сообщения','','#2b7cf0'],
+ ['mail','Почта','','#e0803a'],
+ ['browser','Браузер','','#8a56d6'],
+ ['camera','Камера','','#444b57'],
+ ['notes','Заметки','','#e0b72b'],
+ ['jobs','Задания','','#d6465c'],
+ ['settings','Настройки','','#68727f'],
+ ['services','Службы','','#d6283a'],
+ ['bank','Банк','','#1c8a4a'],
+ ['calc','Калькулятор','','#e0803a'],
 ];
 const DOCK=['contacts','msgs','browser','camera'];
 
@@ -224,11 +237,27 @@ function tick(){
 }
 setInterval(tick,10000);
 
+// ---------- иконки (свои, векторные) ----------
+const GL={
+contacts:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+msgs:'<path d="M4 5h16v11H9l-5 4z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+browser:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+camera:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+jobs:'<path d="M5 12l4 4 10-10"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+services:'<path d="M6 4l3 5-2 2a12 12 0 006 6l2-2 5 3-1 3C9 22 1 14 3 5z"/>',
+bank:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/>'
+};
+const glyph=id=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GL[id]||''}</svg>`;
+
 // ---------- домашний экран ----------
 function totalUnread(){return Object.values(S.unread).reduce((a,b)=>a+b,0)}
 function icon(a,small){
   const badge=a[0]==='msgs'&&totalUnread()?`<span class="badge">${totalUnread()}</span>`:'';
-  return `<div class="ic" onclick="openApp('${a[0]}')"><div class="b" style="background:${a[3]}">${a[2]}${badge}</div>${small?'':a[1]}</div>`;
+  return `<div class="ic" onclick="openApp('${a[0]}')"><div class="b" style="background:${a[3]}">${glyph(a[0])}${badge}</div>${small?'':a[1]}</div>`;
 }
 function renderHome(){
   $('#wall').style.background=WALLS[S.wall];
@@ -242,7 +271,7 @@ function openApp(id,arg){
   tap(); cur=id;
   const el=$('#app'); el.classList.add('on');
   stopCam();
-  ({contacts:vContacts,msgs:vMsgs,mail:vMail,browser:vBrowser,camera:vCamera,notes:vNotes,jobs:vJobs,settings:vSettings,thread:vThread,dialer:vDialer,gallery:vGallery}[id])(arg);
+  ({contacts:vContacts,msgs:vMsgs,mail:vMail,browser:vBrowser,camera:vCamera,notes:vNotes,jobs:vJobs,settings:vSettings,thread:vThread,dialer:vDialer,gallery:vGallery,services:vServices,bank:vBank,calc:vCalc}[id])(arg);
 }
 function goHome(){
   tap(); stopCam(); cur=null;
@@ -279,8 +308,10 @@ function vDialer(){
    <div onclick="dnum=dnum.slice(0,-1);vDialer()">⌫</div>
    <div style="background:#2dbd5a" onclick="dialCall()">📞</div><div></div></div>`;
 }
-function dial(k){tap();dnum+=k;$('#dnum').textContent=dnum}
+const DTMF={'1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],'8':[852,1336],'9':[852,1477],'*':[941,1209],'0':[941,1336],'#':[941,1477]};
+function dial(k){tone(DTMF[k],.15,.06);dnum+=k;$('#dnum').textContent=dnum}
 function dialCall(){
+  if(dnum==='911'){dnum='';return startSvc('911')}
   const c=CONTACTS.find(x=>x.num.replace(/\D/g,'')===dnum.replace(/\D/g,''));
   if(c)startCall(c.id); else startCall(null,dnum||'Неизвестный');
 }
@@ -304,6 +335,7 @@ function startCall(id,anon){
   },2600);
 }
 function endCall(){
+  try{speechSynthesis.cancel()}catch(e){}
   if(callT){clearInterval(callT.ring);clearInterval(callT.tm);clearInterval(callT.sp);callT=null}
   $('#call').classList.remove('on'); beep(300,.2,'sawtooth',.08);
 }
@@ -391,10 +423,11 @@ function bsearch(){
 
 // ---------- камера ----------
 async function vCamera(){
-  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('gallery')">🖼 Галерея (${S.pics.length})</span><span></span></div>
+  stopCam();
+  $('#app').innerHTML=`<div class="hd"><span class="sm" onclick="openApp('gallery')">🖼 Галерея (${S.pics.length})</span><span class="sm" onclick="S.facing=(S.facing==='environment'?'user':'environment');vCamera()">🔄 Камера</span></div>
   <video id="vid" autoplay playsinline muted></video><div class="shut" onclick="snap()"></div>`;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing||'user'},audio:false});
     const v=$('#vid'); if(v)v.srcObject=stream;
   }catch(e){
     const v=$('#vid'); if(v)v.outerHTML=`<div class="card" style="flex:1;margin:12px"><h3>Нет доступа к камере</h3><p>Разреши доступ в настройках браузера. Работает только по https (на GitHub Pages так и есть).</p></div>`;
@@ -439,6 +472,78 @@ function vSettings(){
   </div>`;
 }
 function setWall(i){S.wall=i;store.set('wall',i);$('#wall').style.background=WALLS[i];vSettings()}
+
+
+// ---------- звуки и голос (синтез, не оригинал) ----------
+function tone(fs,d=.4,v=.07){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+      g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+      o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)});}catch(e){}
+}
+function speak(t){
+  if(!S.sound||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+}
+
+// ---------- службы: 911 и такси ----------
+const DEST=['🏖 Пляж Веспуччи','🏙 Центр города','🏔 Рокфорд-Хиллз','✈️ Аэропорт'];
+const SVC={
+ '911':{n:'911',c:'#d6283a',g:'Служба спасения. Что у вас случилось?',eta:12,
+  opts:[['🚓 Полиция','Принято. Наряд полиции выезжает. Оставайтесь на линии.','Наряд полиции прибыл на место.'],
+        ['🚑 Скорая помощь','Принято. Бригада скорой помощи выезжает. Оставайтесь на месте.','Скорая помощь прибыла.'],
+        ['🚒 Пожарные','Принято. Пожарные расчёты выезжают. Покиньте помещение.','Пожарные прибыли на место.']]},
+ 'taxi':{n:'Такси',c:'#e0b72b',g:'Служба такси. Куда вас отвезти?',eta:10,
+  opts:DEST.map(d=>[d,'Принято. Машина уже в пути, будет через несколько минут.','Ваше такси подъехало. Выходите.'])}
+};
+function startSvc(k){
+  const s=SVC[k]; const el=$('#call'); el.classList.add('on');
+  el.innerHTML=`<div class="av" style="background:${s.c};font-size:${k==='911'?'34':'46'}px">${k==='911'?'911':'🚖'}</div><h2>${s.n}</h2><div class="st" id="cst">Вызов…</div><div class="sub" id="csub"></div><div id="copts"></div><button class="end" onclick="endCall()">📵</button>`;
+  tone([440,480],.9); const ring=setInterval(()=>tone([440,480],.9),3000);
+  callT={ring,c:s,sec:0};
+  setTimeout(()=>{
+    if(!callT||callT.c!==s)return;
+    clearInterval(callT.ring); tone([1000],.06,.05);
+    const upd=()=>{if(!callT)return;callT.sec++;const m=String(Math.floor(callT.sec/60)).padStart(2,'0'),x=String(callT.sec%60).padStart(2,'0');const e=$('#cst');if(e)e.textContent=m+':'+x};
+    upd(); callT.tm=setInterval(upd,1000);
+    $('#csub').textContent='«'+s.g+'»'; speak(s.g);
+    $('#copts').innerHTML=s.opts.map((o,i)=>`<button class="opt" onclick="svcPick('${k}',${i})">${o[0]}</button>`).join('');
+  },2800);
+}
+function svcPick(k,i){
+  const s=SVC[k], o=s.opts[i]; if(!callT||callT.c!==s)return;
+  $('#copts').innerHTML=''; $('#csub').textContent='«'+o[1]+'»'; speak(o[1]);
+  setTimeout(()=>{ if(callT&&callT.c===s) endCall(); },5500);
+  setTimeout(()=>banner(s.n,o[2]),s.eta*1000);
+}
+function vServices(){
+  $('#app').innerHTML=`<div class="hd">Службы</div><div class="body">
+  <div class="row" onclick="goHome();startSvc('911')"><div class="av" style="background:#d6283a;font-size:14px">911</div><div class="t"><b>Служба спасения</b><span>Полиция, скорая, пожарные</span></div></div>
+  <div class="row" onclick="goHome();startSvc('taxi')"><div class="av" style="background:#e0b72b;font-size:22px">🚖</div><div class="t"><b>Такси</b><span>Вызвать машину</span></div></div></div>`;
+}
+
+// ---------- банк ----------
+function vBank(){
+  const T=[['Ломбард «Ограбление»','+ $4 200'],['Автосалон','− $12 500'],['Кафе на пляже','− $38'],['Заправка','− $64'],['Ресторан «Вайнвуд»','− $210']];
+  $('#app').innerHTML=`<div class="hd">Банк</div><div class="body"><div class="bal"><span>Баланс</span><b>$ 1 284 650</b></div>`+
+  T.map(t=>`<div class="row"><div class="t"><b>${t[0]}</b></div><b style="color:${t[1][0]==='+'?'#5fd68a':'#fff'}">${t[1]}</b></div>`).join('')+`</div>`;
+}
+
+// ---------- калькулятор ----------
+let cex='';
+function vCalc(){
+  const K=['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','⌫','='];
+  $('#app').innerHTML=`<div class="hd">Калькулятор</div><div id="cres">${cex||'0'}</div><div class="calc">${K.map(k=>`<div class="${'/*-+='.includes(k)?'op':''}" onclick="ck('${k}')">${k}</div>`).join('')}</div>`;
+}
+function ck(k){
+  tap();
+  if(k==='C')cex='';
+  else if(k==='⌫')cex=cex.slice(0,-1);
+  else if(k==='='){ if(/^[0-9+\-*/.() ]+$/.test(cex)){try{cex=String(Math.round(Function('"use strict";return ('+cex+')')()*1e8)/1e8)}catch(e){cex='Ошибка'}} }
+  else { if(cex==='Ошибка')cex=''; cex+=k; }
+  $('#cres').textContent=cex||'0';
+}
 
 // ---------- старт ----------
 renderHome();
